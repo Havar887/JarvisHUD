@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="JarvisHUD — голосовой ассистент с открытым исходным кодом для Linux. Локальные команды, сменные AI-модели и озвучка.">
+  <meta name="theme-color" content="#0b101c">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://jarvishud.dev/">
+  <title>JarvisHUD — голосовой ассистент для Linux</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="assets/jarvis-mark.png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="shell topbar">
+    <a class="brand" href="#" aria-label="JarvisHUD, главная"><img src="assets/jarvis-mark.png" width="32" height="32" alt=""><span>Jarvis<span class="brand-hud">HUD</span></span></a>
+    <nav aria-label="Навигация"><a href="#features">Возможности</a><a href="#install">Установка</a><a href="https://github.com/Havar887/JarvisHUD">GitHub</a></nav>
+  </header>
+  <main id="main">
+    <section class="shell hero">
+      <div class="hero-copy">
+        <p class="eyebrow">ГОЛОСОВОЙ АССИСТЕНТ ДЛЯ LINUX</p>
+        <h1>Скажи:<br><em>«Джарвис».</em></h1>
+        <p class="lead">Открывай приложения, ставь таймеры и общайся с выбранной AI-моделью. Джарвис живёт на рабочем столе и отвечает голосом.</p>
+        <div class="actions"><a class="button primary" href="#install">Установить</a><a class="button outline" href="https://github.com/Havar887/JarvisHUD">Исходный код</a></div>
+        <p class="version">Открытая бета &middot; MIT</p>
+      </div>
+      <div class="hero-art">
+        <img class="hero-photo" src="assets/hero.webp" width="1200" height="800" alt="Ноутбук и микрофон на тёмном рабочем столе" fetchpriority="high">
+        <figure class="chat-card" aria-labelledby="demo-label">
+          <header><img src="assets/jarvis-mark.png" width="26" height="26" alt=""><strong>Джарвис</strong><span class="ready">Готов к запросу</span></header>
+          <div class="demo-messages"><p class="bubble yours">Открой Steam</p><p class="bubble reply">Выполняю, сэр.</p><p class="bubble yours">Сколько будет 41 в квадрате?</p><p class="bubble reply">Результат — 1681.</p></div>
+          <figcaption id="demo-label">Пример диалога</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="shell features" id="features">
+      <div class="section-title"><p class="eyebrow">ВОЗМОЖНОСТИ</p><h2>Для дел и разговоров</h2></div>
+      <div class="feature-grid">
+        <article><strong class="glyph" aria-hidden="true">≋</strong><h3>Голос и клавиатура</h3><p>Скажи «Джарвис» или введи запрос в боковой панели. Vosk и Whisper распознают русскую речь на компьютере.</p></article>
+        <article><strong class="glyph" aria-hidden="true">⌘</strong><h3>Команды рабочего стола</h3><p>Открывай Steam, запускай таймер и считай выражения. Для этих действий подключение к AI-модели не требуется.</p></article>
+        <article><strong class="glyph" aria-hidden="true">◈</strong><h3>Модель на твой выбор</h3><p>Используй локальную Ollama, подключи Gemini или добавь свой сервер с OpenAI-совместимым API.</p></article>
+      </div>
+    </section>
+
+    <section class="shell install" id="install">
+      <div class="section-title"><p class="eyebrow">УСТАНОВКА</p><h2>Запусти Джарвиса</h2><p>Открытая бета уже доступна для Linux. Для первого запуска понадобятся Git, Bash и .NET 10 SDK.</p></div>
+      <div class="platforms">
+        <article class="linux">
+          <div class="platform-head"><h3>Linux</h3><span class="live">Доступно сейчас</span></div>
+          <p>Склонируй проект и запусти приложение. Настройку микрофона, озвучки и ярлыка найдёшь в инструкции.</p>
+          <div class="terminal"><pre><code id="install-command">git clone https://github.com/Havar887/JarvisHUD.git
+cd JarvisHUD
+./run-local.sh</code></pre><button type="button" class="copy" id="copy-command">Скопировать</button></div>
+          <p class="copy-status" role="status" id="copy-status"></p>
+          <div class="actions"><a class="button primary" href="https://github.com/Havar887/JarvisHUD#настройка-на-другом-компьютере">Инструкция по установке</a><a class="button outline" href="https://github.com/Havar887/JarvisHUD/releases/tag/v0.1.0-beta.1">Скачать исходники беты</a></div>
+        </article>
+        <div class="upcoming">
+          <article><div class="platform-head"><h3>Windows</h3><span>Скоро</span></div><p>Следующая запланированная версия.</p></article>
+          <article><div class="platform-head"><h3>macOS</h3><span>Скоро</span></div><p>В планах после Windows, без даты релиза.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer"><a class="brand" href="#"><img src="assets/jarvis-mark.png" width="26" height="26" alt="">JarvisHUD</a><p>Открытый исходный код под лицензией MIT.</p><a href="https://github.com/Havar887/JarvisHUD/issues">Сообщить об ошибке</a></footer>
+</body>
+</html>
