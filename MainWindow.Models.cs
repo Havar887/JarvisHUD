@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -8,6 +9,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 
@@ -19,7 +21,7 @@ public partial class MainWindow
     private ChatModelProfile activeModel = ChatModelProfile.DefaultOllama;
     private ChatModelProfile? editingModel;
     private CancellationTokenSource? modelCheck;
-    private Bitmap? modelIcon;
+    private readonly Dictionary<string, Bitmap?> modelIcons = new(StringComparer.Ordinal);
     private bool updatingModelEditor;
 
     private void InitializeModels()
@@ -30,27 +32,85 @@ public partial class MainWindow
         {
             modelCheck?.Cancel();
             ActiveModelIcon.Source = null;
-            modelIcon?.Dispose();
+            foreach (var icon in modelIcons.Values)
+                icon?.Dispose();
         };
     }
 
     private void SetActiveModel(ChatModelProfile profile)
     {
         Volatile.Write(ref activeModel, profile);
-        var uri = new Uri($"avares://JarvisHUD/Assets/Models/{profile.Icon}.png");
-        Bitmap? newIcon = null;
+        var icon = GetModelIcon(profile.Icon);
+        ActiveModelIcon.Source = icon;
+        ActiveModelIcon.IsVisible = icon != null;
+        GenericModelIcon.IsVisible = icon == null;
+        ToolTip.SetTip(ModelIconButton, profile.Label);
+        AutomationProperties.SetName(ModelIconButton, $"Выбрать модель. Активна {profile.Label}");
+        RefreshQuickModelChoices();
+    }
+
+    private Bitmap? GetModelIcon(string name)
+    {
+        if (modelIcons.TryGetValue(name, out var icon))
+            return icon;
+
+        var uri = new Uri($"avares://JarvisHUD/Assets/Models/{name}.png");
         if (AssetLoader.Exists(uri))
         {
             using var stream = AssetLoader.Open(uri);
-            newIcon = new Bitmap(stream);
+            icon = new Bitmap(stream);
         }
-        ActiveModelIcon.Source = newIcon;
-        ActiveModelIcon.IsVisible = newIcon != null;
-        GenericModelIcon.IsVisible = newIcon == null;
-        modelIcon?.Dispose();
-        modelIcon = newIcon;
-        ToolTip.SetTip(ModelIconButton, profile.Label);
-        AutomationProperties.SetName(ModelIconButton, $"Модели. Активная модель: {profile.Label}");
+        modelIcons.Add(name, icon);
+        return icon;
+    }
+
+    private void RefreshQuickModelChoices()
+    {
+        QuickModelChoices.Children.Clear();
+        foreach (var profile in modelSettings.Profiles)
+        {
+            bool active = profile.Id == modelSettings.Active.Id;
+            var icon = GetModelIcon(profile.Icon);
+            string label = active ? $"{profile.Label} (активная)" : profile.Label;
+            var button = new Button
+            {
+                Tag = profile.Id,
+                Content = icon != null
+                    ? new Image { Source = icon, Width = 22, Height = 22 }
+                    : new PathIcon { Data = GenericModelIcon.Data, Width = 20, Height = 20 }
+            };
+            button.Classes.Add("model-choice");
+            button.Classes.Set("active", active);
+            ToolTip.SetTip(button, label);
+            AutomationProperties.SetName(button, label);
+            button.Click += QuickModelClicked;
+            QuickModelChoices.Children.Add(button);
+        }
+    }
+
+    private void QuickModelClicked(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: Guid id } ||
+            modelSettings.Profiles.FirstOrDefault(profile => profile.Id == id) is not { } chosen)
+            return;
+
+        try
+        {
+            if (modelSettings.ActiveId != id)
+            {
+                var updated = modelSettings with { ActiveId = id };
+                updated.Save();
+                modelSettings = updated;
+                SetActiveModel(chosen);
+            }
+            ModelIconButton.Flyout?.Hide();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ModelIconButton.Flyout?.Hide();
+            SetStage(HudPhase.Error, "Не удалось сохранить выбор модели.");
+            Console.Error.WriteLine(ex.Message);
+        }
     }
 
     private void OpenModelSettings(object? sender, RoutedEventArgs e)
@@ -58,6 +118,7 @@ public partial class MainWindow
         if (ModelOverlay.IsVisible)
             return;
         SettingsButton.Flyout?.Hide();
+        ModelIconButton.Flyout?.Hide();
         HideChatMenu();
         HideShortcuts();
         ModelOverlay.IsVisible = true;
@@ -67,6 +128,13 @@ public partial class MainWindow
         ChatModelProfile? initial = modelSettings.Profiles.Length == 1 && modelSettings.Active.Id == Guid.Empty
             ? null
             : modelSettings.Active;
+        RefreshEditorProfilePicker(initial?.Id);
+        EditModel(initial);
+        ModelNameInput.Focus();
+    }
+
+    private void RefreshEditorProfilePicker(Guid? selectedId)
+    {
         updatingModelEditor = true;
         var entries = modelSettings.Profiles.Select(profile => new ComboBoxItem
         {
@@ -74,10 +142,8 @@ public partial class MainWindow
             Tag = profile
         }).ToArray();
         SavedModelPicker.ItemsSource = entries;
-        SavedModelPicker.SelectedItem = entries.FirstOrDefault(item => ((ChatModelProfile)item.Tag!).Id == initial?.Id);
+        SavedModelPicker.SelectedItem = entries.FirstOrDefault(item => ((ChatModelProfile)item.Tag!).Id == selectedId);
         updatingModelEditor = false;
-        EditModel(initial);
-        ModelNameInput.Focus();
     }
 
     private void CloseModelSettings(object? sender, RoutedEventArgs e) => HideModelSettings();
@@ -98,15 +164,14 @@ public partial class MainWindow
         modelCheck = null;
         pending?.Cancel();
         ModelEditor.IsEnabled = true;
+        ActivateModelButton.IsEnabled = true;
         ModelKeyInput.Clear();
         DraftText.Focus();
     }
 
     private void AddModelClicked(object? sender, RoutedEventArgs e)
     {
-        updatingModelEditor = true;
-        SavedModelPicker.SelectedItem = null;
-        updatingModelEditor = false;
+        RefreshEditorProfilePicker(null);
         EditModel(null);
         ModelProviderPicker.Focus();
     }
@@ -125,6 +190,8 @@ public partial class MainWindow
             ? ChatModelProvider.Compatible : ChatModelProvider.Gemini);
         ModelProviderPicker.SelectedIndex = (int)provider;
         ModelProviderPicker.IsEnabled = profile == null;
+        ModelEditorTitle.Text = profile == null ? "Новая модель" : "Параметры модели";
+        ActivateModelButton.Content = profile == null ? "Проверить и добавить" : "Проверить и сохранить";
         ModelNameInput.Text = profile?.Model ?? DefaultModelName(provider);
         ModelAddressInput.Text = profile?.BaseUrl ?? "";
         ModelKeyInput.Clear();
@@ -164,6 +231,13 @@ public partial class MainWindow
         ModelAddressFields.IsVisible = compatible;
         ModelKeyFields.IsVisible = provider != ChatModelProvider.Ollama;
         GeminiKeyLink.IsVisible = provider == ChatModelProvider.Gemini;
+        ModelProviderHint.Text = provider switch
+        {
+            ChatModelProvider.Gemini => "Используйте имя модели и API-ключ из Google AI Studio.",
+            ChatModelProvider.Ollama => "Укажите тег модели, загруженной в локальной Ollama.",
+            _ => "Подключите OpenRouter или другой OpenAI-совместимый сервер."
+        };
+        ModelNameInput.PlaceholderText = provider == ChatModelProvider.Compatible ? "Например, openrouter/free" : DefaultModelName(provider);
         var preview = new ChatModelProfile(Guid.Empty, provider, "", ModelAddressInput.Text?.Trim());
         ModelCloudHint.IsVisible = provider != ChatModelProvider.Ollama && preview.Endpoint?.IsLoopback != true;
         const string dataHint = "Сервер получает запрос и до четырёх последних пар сообщений. При объяснении или поиске он также может получить выбранный текст и найденные фрагменты.";
@@ -205,20 +279,26 @@ public partial class MainWindow
         modelCheck = check;
         check.CancelAfter(TimeSpan.FromSeconds(30));
         ModelEditor.IsEnabled = false;
+        ActivateModelButton.IsEnabled = false;
         ModelSetupStatus.Text = "Проверяю подключение…";
         try
         {
             await ChatModels.GetReplyAsync(profile, "Ответь кратко.", "Ответь одним словом: готов.", [], check.Token);
             check.Token.ThrowIfCancellationRequested();
+            bool adding = editingModel == null;
             var profiles = modelSettings.Profiles.Select(saved => saved.Id == profile.Id ? profile : saved).ToList();
-            if (editingModel == null)
+            if (adding)
                 profiles.Add(profile);
-            var updated = new ChatModelSettings(profile.Id, profiles.ToArray());
+            var updated = new ChatModelSettings(modelSettings.ActiveId, profiles.ToArray());
             updated.Save();
             modelSettings = updated;
-            SetActiveModel(profile);
-            modelCheck = null;
-            HideModelSettings();
+            SetActiveModel(updated.Active);
+            EditModel(profile);
+            RefreshEditorProfilePicker(profile.Id);
+            ModelSetupStatus.IsVisible = true;
+            ModelSetupStatus.Text = adding
+                ? "Модель добавлена. Её можно выбрать в шапке чата."
+                : "Настройки модели сохранены.";
         }
         catch (OperationCanceledException)
         {
@@ -243,6 +323,7 @@ public partial class MainWindow
             {
                 modelCheck = null;
                 ModelEditor.IsEnabled = true;
+                ActivateModelButton.IsEnabled = true;
             }
         }
     }

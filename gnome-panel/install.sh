@@ -12,8 +12,9 @@ from zipfile import ZipFile
 
 source = Path(sys.argv[1])
 with ZipFile(sys.argv[2], "w") as archive:
-    for name in ("metadata.json", "extension.js", "stylesheet.css"):
+    for name in ("metadata.json", "extension.js"):
         archive.write(source / name, arcname=name)
+    archive.write(source.parent / "jarvis-icon.png", arcname="jarvis-icon.png")
 print(json.loads((source / "metadata.json").read_text())["uuid"])
 PY
 )

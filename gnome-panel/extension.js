@@ -16,9 +16,9 @@ export default class JarvisPanelExtension extends Extension {
         this._selectionLifetime = new Gio.Cancellable();
         this._sendingSelection = false;
         this._indicator = new PanelMenu.Button(0.0, 'JarvisHUD', true);
-        this._indicator.add_child(new St.Label({
-            text: 'J',
-            style_class: 'system-status-icon jarvishud-panel-label',
+        this._indicator.add_child(new St.Icon({
+            gicon: new Gio.FileIcon({file: this.dir.get_child('jarvis-icon.png')}),
+            icon_size: 18,
             y_align: Clutter.ActorAlign.CENTER,
         }));
 

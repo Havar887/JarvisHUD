@@ -78,6 +78,7 @@ public partial class MainWindow
         HideChatMenu();
         HideShortcuts();
         HideModelSettings();
+        ModelIconButton.Flyout?.Hide();
         SettingsButton.Flyout?.Hide();
         panelOpen = false;
         int revision = ++panelRevision;

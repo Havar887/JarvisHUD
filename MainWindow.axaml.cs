@@ -11,7 +11,6 @@ using System.Threading.Tasks;
 using System.Threading;
 using Avalonia.Controls;
 using Avalonia.Threading;
-using Avalonia.Media;
 
 namespace JarvisHUD;
 
@@ -46,6 +45,7 @@ public partial class MainWindow : Window
         }
 
         InitializeComponent();
+        InitializeThemes();
         InitializeChats();
         InitializePanel();
         InitializeInput();
@@ -66,22 +66,23 @@ public partial class MainWindow : Window
         {
             var (caption, hint, accent) = phase switch
             {
-                HudPhase.Initializing => ("Запуск", "Загружаю модель Vosk для слова активации.", "#A2B5CB"),
-                HudPhase.Waiting => ("Готов к запросу", "Скажите «Джарвис» или напишите запрос.", "#62EDDB"),
-                HudPhase.Recording => ("Записываю", "Говорите. Запись остановится после паузы.", "#FFC56B"),
-                HudPhase.Transcribing => ("Распознаю речь", "Whisper обрабатывает запись на вашем компьютере.", "#81C3FF"),
-                HudPhase.Weather => ("Проверяю погоду", "Запрашиваю данные о погоде.", "#81C3FF"),
-                HudPhase.Thinking => ("Готовлю ответ", "Обрабатываю ваш запрос.", "#C0A9FF"),
-                HudPhase.Replying => ("Озвучиваю", "Текст ответа доступен ниже.", "#62EDDB"),
-                HudPhase.Background => ("В фоне", "Скажите «Джарвис», чтобы вернуть окно.", "#A2B5CB"),
-                _ => ("Ошибка", "Попробуйте ещё раз.", "#FF949B")
+                HudPhase.Initializing => ("Запуск", "Загружаю модель Vosk для слова активации.", "StatusNeutral"),
+                HudPhase.Waiting => ("Готов к запросу", "Скажите «Джарвис» или напишите запрос.", "Accent"),
+                HudPhase.Recording => ("Записываю", "Говорите. Запись остановится после паузы.", "TimerText"),
+                HudPhase.Transcribing => ("Распознаю речь", "Whisper обрабатывает запись на вашем компьютере.", "StatusInfo"),
+                HudPhase.Weather => ("Проверяю погоду", "Запрашиваю данные о погоде.", "StatusInfo"),
+                HudPhase.Thinking => ("Готовлю ответ", "Обрабатываю ваш запрос.", "StatusThinking"),
+                HudPhase.Replying => ("Озвучиваю", "Текст ответа доступен ниже.", "Accent"),
+                HudPhase.Background => ("В фоне", "Скажите «Джарвис», чтобы вернуть окно.", "StatusNeutral"),
+                _ => ("Ошибка", "Попробуйте ещё раз.", "ErrorText")
             };
 
             StatusCaption.Text = caption;
             StatusHint.Text = detail ?? hint;
             StatusHint.IsVisible = detail != null || phase is HudPhase.Recording or HudPhase.Transcribing or HudPhase.Error;
             RecordButton.Classes.Set("recording", phase == HudPhase.Recording);
-            StageDot.Fill = new SolidColorBrush(Color.Parse(accent));
+            stageBrush = accent;
+            ApplyStageColor();
         });
     }
 
