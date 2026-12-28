@@ -24,8 +24,8 @@
         <p class="eyebrow">WINDOWS 11 · LINUX</p>
         <h1>Скажи:<br><em>«Джарвис».</em></h1>
         <p class="lead">Ставь таймеры, открывай приложения и задавай вопросы прямо с рабочего стола. Начни с клавиатуры или добавь локальное распознавание русской речи.</p>
-        <div class="actions"><a class="button primary" href="downloads/JarvisHUD-win-x64.zip" download>Скачать для Windows</a><a class="button outline" href="downloads/JarvisHUD-linux-x64.tar.gz" download>Скачать для Linux</a></div>
-        <p class="version">Версия 0.1.0-beta.2 &middot; x64 &middot; MIT</p>
+        <div class="actions"><a class="button primary" href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip">Скачать для Windows</a><a class="button outline" href="https://github.com/Havar887/JarvisHUD/archive/refs/tags/v0.1.0-beta.1.tar.gz">Исходники Linux</a></div>
+        <p class="version">Windows 0.1.0-beta.2 &middot; x64 &middot; MIT</p>
       </div>
       <div class="hero-art">
         <img class="hero-photo" src="assets/hero.webp" width="1200" height="800" alt="Ноутбук и микрофон на тёмном рабочем столе" fetchpriority="high">
@@ -48,28 +48,28 @@
 
     <section class="shell install" id="install">
       <div class="section-title"><p class="eyebrow">УСТАНОВКА</p><h2>Запусти Джарвиса</h2>
-        <p>В архиве уже есть среда .NET. После запуска введи «Посчитай 17% от 850». Для ответа 144,5 не нужны интернет, микрофон и аккаунт.</p>
+        <p>В Windows-архив уже входит среда .NET. Для Linux доступны исходники. После запуска введи «Посчитай 17% от 850». Для ответа 144,5 не нужны интернет, микрофон и аккаунт.</p>
       </div>
       <div class="platforms">
         <article>
-          <div class="platform-head"><h3>Windows 11</h3><span class="live">x64 · ZIP</span></div>
+          <div class="platform-head"><h3>Windows 11</h3><span class="live">x64 · ZIP · 60 МБ</span></div>
           <ol>
             <li>Распакуй ZIP целиком в свою папку.</li>
             <li>Запусти <code>JarvisHUD.exe</code>. Значок появится в трее у часов. Нажми на него, чтобы скрыть или вернуть чат.</li>
             <li>Для голосового ввода выйди через трей, запусти <code>Install-Voice.cmd</code> и подтверди загрузку моделей. Снова открой приложение.</li>
           </ol>
-          <p>Для озвучки подойдёт системный голос Windows. Для диктовки разреши доступ к микрофону.</p>
-          <div class="actions"><a class="button primary" href="downloads/JarvisHUD-win-x64.zip" download>Скачать для Windows</a><a href="downloads/JarvisHUD-win-x64.zip.sha256" download>SHA-256</a></div>
+          <p>Для озвучки подойдёт системный голос Windows. Для диктовки разреши доступ к микрофону. Бета-сборка без цифровой подписи. <a href="https://github.com/Havar887/JarvisHUD/releases/tag/v0.1.0-beta.2">О выпуске</a></p>
+          <div class="actions"><a class="button primary" href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip">Скачать для Windows</a><a href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip.sha256">SHA-256</a></div>
         </article>
         <article class="linux">
-          <div class="platform-head"><h3>Linux</h3><span class="live">x64 · TAR.GZ</span></div>
-          <p>Нужен графический сеанс с X11 или XWayland, glibc и системные библиотеки .NET. В папке загрузок выполни команды.</p>
-          <div class="terminal"><pre><code id="install-command">tar -xzf JarvisHUD-linux-x64.tar.gz
-cd JarvisHUD-linux-x64
-./JarvisHUD</code></pre><button type="button" class="copy" id="copy-command">Скопировать</button></div>
+          <div class="platform-head"><h3>Linux</h3><span class="live">Бета 1 · TAR.GZ</span></div>
+          <p>Понадобятся Linux x64 с графическим окружением, .NET 10 SDK, Bash и curl. Скачай исходники и выполни в папке загрузок команды ниже.</p>
+          <div class="terminal"><pre><code id="install-command">tar -xzf JarvisHUD-0.1.0-beta.1.tar.gz
+cd JarvisHUD-0.1.0-beta.1
+./run-local.sh</code></pre><button type="button" class="copy" id="copy-command">Скопировать</button></div>
           <p class="copy-status" role="status" id="copy-status"></p>
-          <p>Для ярлыка в меню приложений нужны Python 3, Bash и curl. Запусти <code>python3 install-desktop.py</code>. Настройка ALSA и речи описана в <code>INSTALL.md</code>.</p>
-          <div class="actions"><a class="button primary" href="downloads/JarvisHUD-linux-x64.tar.gz" download>Скачать для Linux</a><a href="downloads/JarvisHUD-linux-x64.tar.gz.sha256" download>SHA-256</a></div>
+          <p>Для ярлыка в меню приложений нужны Python 3, Bash и curl. Запусти <code>python3 install-desktop.py</code>. Настройка ALSA и речи описана в <code>README.md</code>.</p>
+          <div class="actions"><a class="button primary" href="https://github.com/Havar887/JarvisHUD/archive/refs/tags/v0.1.0-beta.1.tar.gz">Исходники Linux</a><a href="https://github.com/Havar887/JarvisHUD/tree/v0.1.0-beta.1#readme">Инструкция</a></div>
         </article>
       </div>
     </section>

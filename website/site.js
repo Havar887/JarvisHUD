@@ -19,20 +19,28 @@ copyButton.addEventListener("click", async () => {
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 if (!reducedMotion.matches && "IntersectionObserver" in window) {
-  const sections = document.querySelectorAll(".section-title, .feature-grid, .platforms article");
+  const sections = document.querySelectorAll(".section-title, .feature-grid article, .platforms article");
+  const revealThreshold = 0.15;
   const revealOnScroll = new IntersectionObserver((entries, observer) => {
     for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.classList.remove("reveal-pending");
+      if (entry.intersectionRatio >= revealThreshold) {
+        entry.target.classList.add("revealed");
         observer.unobserve(entry.target);
       }
     }
-  });
+  }, { threshold: revealThreshold });
 
   for (const section of sections) {
-    if (section.getBoundingClientRect().top >= window.innerHeight) {
-      section.classList.add("reveal-pending");
-      revealOnScroll.observe(section);
-    }
+    revealOnScroll.observe(section);
   }
+
+  const chat = document.querySelector(".chat-card");
+  const chatPlayback = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) {
+      chat.classList.remove("chat-playing");
+    } else if (entry.intersectionRatio >= 0.5) {
+      chat.classList.add("chat-playing");
+    }
+  }, { threshold: [0, 0.5] });
+  chatPlayback.observe(chat);
 }

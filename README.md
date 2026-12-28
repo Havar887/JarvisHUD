@@ -6,7 +6,7 @@
 
 [Установка из архива](docs/INSTALL.md) · [Windows и автозагрузка](WINDOWS.md) · [Изменения](CHANGELOG.md) · [Сборка и проверки](docs/BUILD.md)
 
-Версия 0.1.0-beta.2 готовится к публикации. Инструкции ниже предполагают, что у вас уже есть архив этой версии или соответствующая ветка исходников.
+[Скачать Windows 11 x64](https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip) · [Выпуск и SHA-256](https://github.com/Havar887/JarvisHUD/releases/tag/v0.1.0-beta.2). Для Linux доступны исходники. Переносимый архив Linux можно собрать командой из docs/BUILD.md.
 
 | Платформа | Архив x64 | Исходники |
 | --- | --- | --- |

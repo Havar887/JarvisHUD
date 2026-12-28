@@ -27,36 +27,41 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid var(--blu
   }
 
   .hero-copy,
-  .hero-photo,
-  .chat-card,
-  .bubble {
+  .hero-photo {
     animation: enter 560ms cubic-bezier(.22, 1, .36, 1) backwards;
-    translate: 0 0;
   }
 
   .hero-copy { --enter-offset: 16px; }
   .hero-photo { --enter-offset: 12px; animation-delay: 70ms; }
-  .chat-card { --enter-offset: 14px; animation-delay: 170ms; }
+  .chat-playing {
+    --enter-offset: 12px;
+    animation: enter 520ms cubic-bezier(.22, 1, .36, 1) backwards;
+  }
 
-  .bubble {
-    --enter-offset: 5px;
-    animation-duration: 320ms;
-    animation-delay: calc(320ms + var(--message-index, 0) * 85ms);
+  .chat-playing .bubble {
+    --enter-offset: 7px;
+    animation: enter 320ms ease-out backwards;
+    animation-delay: calc(210ms + var(--message-index, 0) * 240ms);
   }
 
   .bubble:nth-child(2) { --message-index: 1; }
   .bubble:nth-child(3) { --message-index: 2; }
   .bubble:nth-child(4) { --message-index: 3; }
 
-  .section-title,
-  .feature-grid,
-  .platforms article {
-    transition: opacity 440ms ease-out, translate 490ms cubic-bezier(.22, 1, .36, 1);
+  .revealed:not(:focus-within) {
+    --enter-offset: 18px;
+    animation: enter 520ms cubic-bezier(.22, 1, .36, 1) var(--reveal-delay, 0ms) backwards;
   }
 
-  .reveal-pending:not(:focus-within) {
-    opacity: 0;
-    translate: 0 14px;
+  .feature-grid article:nth-child(2),
+  .platforms article:nth-child(2) { --reveal-delay: 100ms; }
+
+  .feature-grid article:nth-child(3) { --reveal-delay: 200ms; }
+
+  .feature-grid article,
+  .platforms article {
+    transition: background-color 200ms ease, border-color 200ms ease,
+      scale 230ms cubic-bezier(.22, 1, .36, 1), box-shadow 230ms ease;
   }
 
   .button,
@@ -65,6 +70,29 @@ a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid var(--blu
   }
 
   @media (hover: hover) {
+    .feature-grid {
+      isolation: isolate;
+      overflow: visible;
+    }
+
+    .feature-grid article:first-child { border-radius: calc(1rem - 1px) 0 0 calc(1rem - 1px); }
+    .feature-grid article:last-child { border-radius: 0 calc(1rem - 1px) calc(1rem - 1px) 0; }
+
+    @media (max-width: 710px) {
+      .feature-grid article:first-child { border-radius: calc(1rem - 1px) calc(1rem - 1px) 0 0; }
+      .feature-grid article:last-child { border-radius: 0 0 calc(1rem - 1px) calc(1rem - 1px); }
+    }
+
+    .feature-grid article:hover,
+    .platforms article:hover {
+      background-color: #17263c;
+      box-shadow: 0 8px 24px #0006;
+      scale: 1.025;
+      z-index: 1;
+    }
+
+    .platforms article:hover { border-color: #5578a1; }
+
     .button:hover {
       translate: 0 -2px;
       box-shadow: 0 5px 18px #0004;
