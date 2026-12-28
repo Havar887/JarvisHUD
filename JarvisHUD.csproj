@@ -1,13 +1,19 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
-    <Version>0.1.0-beta.1</Version>
+    <Version>0.1.0-beta.2</Version>
+    <DefaultItemExcludes>$(DefaultItemExcludes);.local-ai/**;website/downloads/**</DefaultItemExcludes>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'win-x64' And '$(BundleWhisper)' != 'false' And Exists('.local-ai/whisper/Release/whisper-cli.exe')">
+    <Content Include=".local-ai/whisper/Release/whisper-cli.exe;.local-ai/whisper/Release/*.dll"
+             Link="whisper/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
   <ItemGroup>
+    <Compile Remove="tests/**/*.cs" />
     <AvaloniaResource Include="jarvis-icon.png" />
     <AvaloniaResource Include="Assets/Models/*.png" />
     <None Update="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
@@ -21,6 +27,14 @@
       <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Vosk" Version="0.3.38" />
+    <!-- Vosk.targets selects native binaries for the host, even during cross-publish. -->
+    <PackageReference Include="Vosk" Version="0.3.38" GeneratePathProperty="true"
+                      ExcludeAssets="build;buildTransitive" />
+    <Content Include="$(PkgVosk)/build/lib/$(RuntimeIdentifier)/*"
+             Condition="'$(RuntimeIdentifier)' == 'win-x64' Or '$(RuntimeIdentifier)' == 'linux-x64'"
+             Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(PkgVosk)/build/lib/$(NETCoreSdkRuntimeIdentifier)/*"
+             Condition="'$(RuntimeIdentifier)' == ''"
+             Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

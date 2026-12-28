@@ -3,3 +3,13 @@
 /bin/
 /obj/
 /reply.wav
+/tests/bin/
+/tests/obj/
+/HANDOFF.md
+/website/downloads/
+**/.env
+**/.env.*
+**/chats.json
+**/models.json
+**/elevenlabs-api-key
+**/__pycache__/

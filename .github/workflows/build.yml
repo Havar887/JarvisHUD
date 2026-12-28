@@ -1,0 +1,56 @@
+name: Portable builds
+on:
+  push:
+    branches: [main, "dev/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet run --project tests/CoreChecks.csproj -c Release
+      - run: python scripts/package.py ${{ matrix.rid }}
+      - if: runner.os == 'Linux'
+        run: |
+          bash -n run-local.sh
+          tar xzf website/downloads/JarvisHUD-linux-x64.tar.gz -C "$RUNNER_TEMP"
+          test -x "$RUNNER_TEMP/JarvisHUD-linux-x64/JarvisHUD"
+          python3 -c 'import ctypes,os; ctypes.CDLL(os.environ["RUNNER_TEMP"]+"/JarvisHUD-linux-x64/libvosk.so")'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.rid }}
+          path: website/downloads/*
+          if-no-files-found: error
+  website:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: website/downloads
+      - run: cd website/downloads && sha256sum --check *.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: website-preview
+          path: website/

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -24,7 +23,7 @@ public partial class MainWindow : Window
         "Пиши числа, градусы и математические знаки прописью для озвучки.";
 
     private readonly SpeechOutput speech = new(
-        Environment.GetEnvironmentVariable("JARVISHUD_SILERO_PYTHON") ?? "python3",
+        Environment.GetEnvironmentVariable("JARVISHUD_SILERO_PYTHON") ?? (OperatingSystem.IsWindows() ? "python" : "python3"),
         Environment.GetEnvironmentVariable("JARVISHUD_SILERO_SCRIPT"),
         Environment.GetEnvironmentVariable("JARVISHUD_SILERO_WAV") ?? Path.GetFullPath("reply.wav"));
 
@@ -36,18 +35,20 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
-        // Проверяем, не запущен ли уже Джарвис в фоне
+        var showRequest = OperatingSystem.IsWindows()
+            ? new EventWaitHandle(false, EventResetMode.AutoReset, "JarvisHUD_ShowPanel")
+            : null;
         appMutex = new Mutex(true, "JarvisHUD_UniqueInstance", out bool createdNew);
         if (!createdNew)
         {
-            // Если мы случайно кликнули по ярлыку второй раз - новый процесс просто закрывается
+            showRequest?.Set();
             Environment.Exit(0);
         }
 
         InitializeComponent();
         InitializeThemes();
         InitializeChats();
-        InitializePanel();
+        InitializePanel(showRequest);
         InitializeInput();
         InitializeVoices();
         InitializeModels();
@@ -59,6 +60,8 @@ public partial class MainWindow : Window
     {
         Initializing, Waiting, Recording, Transcribing, Weather, Thinking, Replying, Background, Error
     }
+
+    private bool dictating;
 
     private void SetStage(HudPhase phase, string? detail = null)
     {
@@ -77,6 +80,7 @@ public partial class MainWindow : Window
                 _ => ("Ошибка", "Попробуйте ещё раз.", "ErrorText")
             };
 
+            dictating = phase is HudPhase.Recording or HudPhase.Transcribing;
             StatusCaption.Text = caption;
             StatusHint.Text = detail ?? hint;
             StatusHint.IsVisible = detail != null || phase is HudPhase.Recording or HudPhase.Transcribing or HudPhase.Error;
@@ -167,8 +171,8 @@ public partial class MainWindow : Window
             await MainLoop(recognizer);
     }
 
-    private static readonly TimeSpan MinimumReplyTime = TimeSpan.FromSeconds(3);
-    private static readonly TimeSpan OllamaReplyLimit = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan MinimumReplyTime = OperatingSystem.IsWindows() ? TimeSpan.Zero : TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan OllamaReplyLimit = TimeSpan.FromSeconds(OperatingSystem.IsWindows() ? 60 : 10);
     private static readonly TimeSpan ConfiguredModelReplyLimit = TimeSpan.FromSeconds(30);
     private readonly record struct PreparedReply(string Text, IReadOnlyList<AnswerSource>? Sources = null,
         string? ContextRequest = null, bool Speak = true);
@@ -242,7 +246,8 @@ public partial class MainWindow : Window
         if (command.Action == VoiceAction.Hide)
             return new("Перехожу в фоновый режим, сэр.");
         if (command.Action is VoiceAction.OpenApplication or VoiceAction.CloseApplication)
-            return new(await ExecuteLocalCommandAsync(command, cancellationToken));
+            return new(OperatingSystem.IsWindows() ? WindowsDesktop.Execute(command)
+                : await LinuxDesktop.ExecuteAsync(command, cancellationToken));
 
         string q = VoiceCommands.Normalize(userInput);
         string? quickReply = q switch
@@ -361,65 +366,6 @@ public partial class MainWindow : Window
     private static AnswerSource[]? ChatSources(IReadOnlyList<AnswerSource>? sources) =>
         sources?.Select(source => source with { Excerpt = "" }).ToArray();
 
-    private static async Task<string> ExecuteLocalCommandAsync(VoiceCommand command, CancellationToken cancellationToken)
-    {
-        bool closing = command.Action == VoiceAction.CloseApplication;
-        if (closing && command.Application == VoiceApplication.YouTube)
-            return "Вкладку YouTube можно закрыть в браузере, сэр.";
-
-        (string Executable, string[] Arguments, string ProcessName) target = command.Application switch
-        {
-            VoiceApplication.YouTube => ("zen-browser", ["https://youtube.com"], "zen"),
-            VoiceApplication.Browser => ("zen-browser", [], "zen"),
-            VoiceApplication.Telegram => ("Telegram", [], "telegram"),
-            VoiceApplication.Terminal => ("kitty", [], "kitty"),
-            VoiceApplication.Settings => ("gnome-control-center", [], "gnome-control-c"),
-            VoiceApplication.Music => ("gtk-launch", ["yandexmusic"], "yandexmusic"),
-            VoiceApplication.Vesktop => ("flatpak", ["run", "dev.vencord.Vesktop"], "dev.vencord.Vesktop"),
-            VoiceApplication.Modrinth => ("flatpak", ["run", "com.modrinth.ModrinthApp"], "com.modrinth.ModrinthApp"),
-            VoiceApplication.Steam => ("steam", [], "steam"),
-            _ => throw new ArgumentOutOfRangeException(nameof(command))
-        };
-
-        var (executable, arguments, processName) = target;
-        if (closing)
-        {
-            if (executable == "flatpak")
-                arguments = ["kill", processName];
-            else
-            {
-                executable = "pkill";
-                arguments = ["-TERM", "-i", "-x", processName];
-            }
-        }
-
-        try
-        {
-            var start = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true };
-            foreach (string argument in arguments)
-                start.ArgumentList.Add(argument);
-
-            cancellationToken.ThrowIfCancellationRequested();
-            using var process = Process.Start(start);
-            if (process == null)
-                return "Не удалось выполнить команду, сэр.";
-
-            if (closing)
-            {
-                await process.WaitForExitAsync(cancellationToken);
-                if (process.ExitCode != 0)
-                    return "Не удалось закрыть приложение. Возможно, оно уже закрыто.";
-            }
-
-            return "Выполняю, сэр.";
-        }
-        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
-        {
-            Console.Error.WriteLine($"Ошибка команды приложения: {ex.Message}");
-            return "Не удалось выполнить команду, сэр.";
-        }
-    }
-
     private static async Task<double> ListenForWakeWordAsync(MicrophoneCapture microphone, WakeWordRecognizer recognizer,
         CancellationToken cancellationToken)
     {
@@ -443,22 +389,6 @@ public partial class MainWindow : Window
                 Array.Sort(recentLevels, 0, levelCount);
                 return levelCount >= 10 ? recentLevels[levelCount / 5] : 0;
             }
-        }
-    }
-
-    private async Task<string> TranscribeRecordingAsync(byte[] recording, CancellationToken cancellationToken)
-    {
-        DirectoryInfo recordingDirectory = Directory.CreateTempSubdirectory("jarvishud-");
-        try
-        {
-            string audioPath = Path.Combine(recordingDirectory.FullName, "query.wav");
-            MicrophoneCapture.WriteWave(audioPath, recording);
-            SetStage(HudPhase.Transcribing);
-            return await LocalAi.TranscribeAsync(audioPath, cancellationToken);
-        }
-        finally
-        {
-            recordingDirectory.Delete(recursive: true);
         }
     }
 

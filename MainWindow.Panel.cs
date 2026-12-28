@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Interactivity;
@@ -14,10 +15,23 @@ public partial class MainWindow
     private int panelRevision;
     private bool panelOpen;
 
-    private void InitializePanel()
+    private void InitializePanel(EventWaitHandle? signal)
     {
         Opened += (_, _) => ShowPanel();
-        if (OperatingSystem.IsLinux())
+        if (signal != null)
+        {
+            var registration = ThreadPool.RegisterWaitForSingleObject(signal,
+                (_, _) => Dispatcher.UIThread.Post(() =>
+                {
+                    if (!isRealExit) ShowPanel();
+                }), null, Timeout.Infinite, false);
+            Closed += (_, _) =>
+            {
+                registration.Unregister(null);
+                signal.Dispose();
+            };
+        }
+        else if (OperatingSystem.IsLinux())
         {
             panelSignal = PosixSignalRegistration.Create((PosixSignal)12, context =>
             {
@@ -36,7 +50,11 @@ public partial class MainWindow
             ShowPanel();
     }
 
-    internal void RequestPanelExit() => QueueInput(new(InputKind.Text, "Полный выход", activeChat.Id));
+    internal void RequestPanelExit()
+    {
+        isRealExit = true;
+        Close();
+    }
 
     private void ShowPanel()
     {
@@ -70,7 +88,10 @@ public partial class MainWindow
         double availableWidth = (area.Width - 2 * margin) / scale;
         Width = Math.Max(1, Math.Min(405, Math.Min(availableWidth, availableHeight * 9.0 / 16)));
         Height = Width * 16.0 / 9;
-        Position = new PixelPoint(area.Right - margin - (int)Math.Round(Width * scale), top + margin);
+        int y = OperatingSystem.IsWindows()
+            ? area.Bottom - margin - (int)Math.Round(Height * scale)
+            : top + margin;
+        Position = new PixelPoint(area.Right - margin - (int)Math.Round(Width * scale), y);
     }
 
     private async Task HidePanelAsync()

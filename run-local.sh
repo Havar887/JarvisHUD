@@ -3,11 +3,15 @@ set -euo pipefail
 
 project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 local_ai="$project_dir/.local-ai"
+hud="$local_ai/build/bin/JarvisHUD/debug/JarvisHUD"
+if [[ -x "$project_dir/JarvisHUD" && ! -f "$project_dir/JarvisHUD.csproj" ]]; then
+    hud="$project_dir/JarvisHUD"
+fi
 signal_running_hud() {
     local signal="$1" mask="$2" pid executable caught attempt
     while read -r pid; do
         executable=$(readlink "/proc/$pid/exe" 2>/dev/null || true)
-        if [[ "${executable% (deleted)}" == "$local_ai/build/bin/JarvisHUD/debug/JarvisHUD" ]]; then
+        if [[ "${executable% (deleted)}" == "$hud" ]]; then
             for (( attempt=0; attempt<20; attempt++ )); do
                 caught=$(awk '/^SigCgt:/ {print $2}' "/proc/$pid/status" 2>/dev/null || true)
                 if [[ "$caught" =~ ^[0-9a-fA-F]+$ ]] && (( (16#$caught & mask) != 0 )); then
@@ -112,6 +116,8 @@ if [[ "${1:-}" == "--pull-model" ]]; then
         exit 1
     fi
     OLLAMA_HOST="$ollama_url" "$ollama" pull "${JARVISHUD_OLLAMA_MODEL:-qwen3:4b-instruct}"
+elif [[ "$hud" == "$project_dir/JarvisHUD" ]]; then
+    "$hud" "$@"
 else
     dotnet run --project "$project_dir/JarvisHUD.csproj" --artifacts-path "$local_ai/build" -- "$@"
 fi

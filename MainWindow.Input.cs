@@ -33,6 +33,11 @@ public partial class MainWindow
     {
         timerClock.Tick += (_, _) => UpdateTimers();
         InitializeShortcuts();
+        if (OperatingSystem.IsWindows())
+        {
+            ExplainShortcutButton.IsVisible = ExplainShortcutLabel.IsVisible = false;
+            ShowInTaskbar = false;
+        }
         DraftText.AddHandler(KeyDownEvent, DraftKeyDown, RoutingStrategies.Tunnel);
         if (OperatingSystem.IsLinux())
         {
@@ -246,12 +251,13 @@ public partial class MainWindow
                 ShowPanel();
                 return activeChat.Id;
             });
-            SetStage(HudPhase.Recording, "Говорите. Для отмены можно нажать «Пауза микрофона».");
+            SetStage(HudPhase.Recording, "Говорите. Esc отменяет запись.");
             audio = await microphone.RecordCommandAsync(level, afterWakeWord: !manual, cancellationToken);
         }
         if (audio == null)
             return null;
-        string transcript = await TranscribeRecordingAsync(audio, cancellationToken);
+        SetStage(HudPhase.Transcribing);
+        string transcript = await LocalAi.TranscribeAsync(audio, cancellationToken);
         if (!manual)
             transcript = Regex.Replace(transcript, @"^джарвис\b[\s,.:;!?–—…-]*", "", RegexOptions.IgnoreCase);
         return new ChatRequest(chatId, transcript);
@@ -322,6 +328,12 @@ public partial class MainWindow
     {
         try
         {
+            if (OperatingSystem.IsWindows())
+            {
+                if (executable == "xdg-open") WindowsDesktop.OpenSource(args.First());
+                else if (executable == "notify-send") WindowsDesktop.TimerElapsed();
+                return;
+            }
             var start = new ProcessStartInfo(executable) { UseShellExecute = false };
             foreach (string arg in args)
                 start.ArgumentList.Add(arg);

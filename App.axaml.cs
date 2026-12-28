@@ -16,8 +16,19 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var window = new MainWindow();
-            desktop.MainWindow = window;
-            if (Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP")?
+            bool background = OperatingSystem.IsWindows() &&
+                Array.IndexOf(desktop.Args ?? [], "--background") >= 0;
+            if (background)
+            {
+                // Avalonia shows MainWindow automatically on startup. Leave it unset until first use.
+                desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                window.Opened += (_, _) => desktop.MainWindow = window;
+                window.Closed += (_, _) => desktop.Shutdown();
+                _ = WindowsOllama.StartIfNeededAsync();
+            }
+            else
+                desktop.MainWindow = window;
+            if (OperatingSystem.IsWindows() || Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP")?
                     .Contains("GNOME", StringComparison.OrdinalIgnoreCase) != true)
             {
                 var tray = new TrayIcon { Icon = window.Icon, ToolTipText = "JarvisHUD" };

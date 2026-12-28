@@ -37,7 +37,9 @@ internal static class DailyTools
 
     public static string? ClockReply(string request, DateTimeOffset now) => request switch
     {
-        "который час" or "сколько времени" or "какое сейчас время" or "время" =>
+        // Whisper sometimes transcribes «который» as «которые» in this short question.
+        "который час" or "который сейчас час" or "которые сейчас час" or
+        "сколько времени" or "какое сейчас время" or "время" =>
             $"Сейчас {now:HH:mm}.",
         "какое сегодня число" or "какая сегодня дата" or "какой сегодня день" or "сегодняшняя дата" =>
             $"Сегодня {now.ToString("dddd, d MMMM yyyy года", Russian)}.",

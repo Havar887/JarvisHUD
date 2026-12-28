@@ -19,7 +19,7 @@ copyButton.addEventListener("click", async () => {
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 if (!reducedMotion.matches && "IntersectionObserver" in window) {
-  const sections = document.querySelectorAll(".section-title, .feature-grid, .linux, .upcoming article");
+  const sections = document.querySelectorAll(".section-title, .feature-grid, .platforms article");
   const revealOnScroll = new IntersectionObserver((entries, observer) => {
     for (const entry of entries) {
       if (entry.isIntersecting) {

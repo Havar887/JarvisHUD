@@ -286,6 +286,8 @@
                                                          Content="Создать API-ключ ElevenLabs" Padding="0" />
                                         <TextBox x:Name="ElevenLabsKey" PlaceholderText="Вставьте API-ключ" PasswordChar="●"
                                                  AutomationProperties.Name="API-ключ ElevenLabs" />
+                                        <TextBlock TextWrapping="Wrap" FontSize="11"
+                                                   Text="Проверка отправит тестовую фразу и может потратить кредиты. Ключ сохраняется без шифрования. После подключения текст ответов передаётся в ElevenLabs." />
                                         <Button x:Name="ElevenLabsConnectButton" Classes="quiet" HorizontalAlignment="Stretch"
                                                 Content="Проверить и включить" Click="ConnectElevenLabs" />
                                         <TextBlock x:Name="ElevenLabsSetupStatus" TextWrapping="Wrap" FontSize="11"
@@ -524,7 +526,7 @@
                             <Button Grid.Row="1" Grid.Column="1" x:Name="SendShortcutButton" Classes="quiet" Tag="Send" Click="EditShortcutClicked" HorizontalAlignment="Stretch" />
                             <TextBlock Grid.Row="2" Text="Новая строка" VerticalAlignment="Center" TextWrapping="Wrap" />
                             <Button Grid.Row="2" Grid.Column="1" x:Name="NewLineShortcutButton" Classes="quiet" Tag="NewLine" Click="EditShortcutClicked" HorizontalAlignment="Stretch" />
-                            <TextBlock Grid.Row="3" Text="Объяснить выделенное · GNOME" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="3" x:Name="ExplainShortcutLabel" Text="Объяснить выделенное · GNOME" VerticalAlignment="Center" TextWrapping="Wrap" />
                             <Button Grid.Row="3" Grid.Column="1" x:Name="ExplainShortcutButton" Classes="quiet" Tag="Explain" Click="EditShortcutClicked" HorizontalAlignment="Stretch" />
                         </Grid>
                         <TextBlock x:Name="ShortcutHint" TextWrapping="Wrap" Foreground="{DynamicResource HintText}" FontSize="12" />

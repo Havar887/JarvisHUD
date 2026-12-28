@@ -15,7 +15,7 @@ internal sealed record SileroVoice(string Id, string Label, string Speaker, stri
 
 internal sealed class SpeechOutput(string python, string? legacyScript, string legacyWave) : IAsyncDisposable
 {
-    private static readonly TimeSpan StartupLimit = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan StartupLimit = TimeSpan.FromSeconds(OperatingSystem.IsWindows() ? 45 : 15);
     private static readonly TimeSpan SynthesisLimit = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan PlaybackLimit = TimeSpan.FromSeconds(60);
     private static readonly Regex SentenceBoundary = new(@"(?<=[.!?…])\s+(?=[\p{Lu}\p{Nd}])");
@@ -27,6 +27,9 @@ internal sealed class SpeechOutput(string python, string? legacyScript, string l
     private SileroVoice? selectedVoice;
     private SileroVoice? loadedVoice;
     private bool disposed;
+
+    public bool UsesWindowsVoice => OperatingSystem.IsWindows() && legacyScript == null &&
+        Volatile.Read(ref selectedVoice) == null && Volatile.Read(ref elevenLabs) == null;
 
     public bool UsesBuiltInWorker => legacyScript == null;
     public string? ElevenLabsVoiceLabel => Volatile.Read(ref elevenLabs)?.VoiceLabel;
@@ -55,7 +58,7 @@ internal sealed class SpeechOutput(string python, string? legacyScript, string l
         await synthGate.WaitAsync(cancellationToken);
         try
         {
-            if (!disposed && Volatile.Read(ref elevenLabs) == null)
+            if (!disposed && !UsesWindowsVoice && Volatile.Read(ref elevenLabs) == null)
                 await EnsureSynthAsync(cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -91,6 +94,14 @@ internal sealed class SpeechOutput(string python, string? legacyScript, string l
             {
                 Console.Error.WriteLine($"Не удалось озвучить ответ через ElevenLabs: {ex.Message}");
             }
+            return;
+        }
+
+        if (OperatingSystem.IsWindows() && UsesWindowsVoice)
+        {
+            await startPlayback.WaitAsync(cancellationToken);
+            if (Environment.GetEnvironmentVariable("JARVISHUD_WINDOWS_VOICE") != "0")
+                await WindowsVoice.SpeakAsync(spokenText, cancellationToken);
             return;
         }
 
@@ -209,6 +220,12 @@ internal sealed class SpeechOutput(string python, string? legacyScript, string l
             }
         }
 
+        if (OperatingSystem.IsWindows())
+        {
+            start.Environment["PYTHONIOENCODING"] = "utf-8";
+            start.StandardInputEncoding = new System.Text.UTF8Encoding(false);
+            start.StandardOutputEncoding = System.Text.Encoding.UTF8;
+        }
         synth = Process.Start(start) ?? throw new IOException("Не удалось запустить Silero.");
         try
         {
@@ -234,7 +251,9 @@ internal sealed class SpeechOutput(string python, string? legacyScript, string l
         using var interrupted = cancellationToken.Register(() => deadline.CancelAfter(TimeSpan.FromMilliseconds(400)));
         try
         {
-            await synth!.StandardInput.WriteLineAsync(phrase.AsMemory(), deadline.Token);
+            // The worker expects one line and emits one DONE per request.
+            string line = phrase.ReplaceLineEndings(" ");
+            await synth!.StandardInput.WriteLineAsync(line.AsMemory(), deadline.Token);
             await synth.StandardInput.FlushAsync(deadline.Token);
             string? status = await synth.StandardOutput.ReadLineAsync(deadline.Token);
             if (status != "DONE")

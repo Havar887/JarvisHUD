@@ -46,7 +46,8 @@ public partial class MainWindow
         }).ToArray();
         if (voices.Count == 0)
         {
-            VoicePicker.PlaceholderText = speech.UsesBuiltInWorker ? "Нет моделей для выбора" : "Голос задан внешним скриптом";
+            VoicePicker.PlaceholderText = speech.UsesWindowsVoice ? "Системный голос Windows" :
+                speech.UsesBuiltInWorker ? "Нет моделей для выбора" : "Голос задан внешним скриптом";
             VoicePicker.IsEnabled = false;
             return;
         }

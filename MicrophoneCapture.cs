@@ -22,11 +22,17 @@ internal sealed class MicrophoneCapture : IAsyncDisposable
     private const int StartVoiceFrames = 2;
     private const double MinimumVoiceLevel = 0.004;
 
-    private readonly Process process;
-    private readonly Stream input;
+    private readonly Process? process;
+    private readonly WindowsMicrophone? windows;
+    private readonly Stream input = Stream.Null;
 
     public MicrophoneCapture()
     {
+        if (OperatingSystem.IsWindows())
+        {
+            windows = new WindowsMicrophone();
+            return;
+        }
         string? device = Environment.GetEnvironmentVariable("JARVISHUD_MIC_DEVICE");
         var start = new ProcessStartInfo
         {
@@ -54,6 +60,11 @@ internal sealed class MicrophoneCapture : IAsyncDisposable
     {
         try
         {
+            if (windows != null)
+            {
+                await windows.ReadAsync(frame, cancellationToken);
+                return;
+            }
             int read = await input.ReadAtLeastAsync(frame, FrameBytes, false, cancellationToken)
                 .AsTask().WaitAsync(TimeSpan.FromSeconds(4), cancellationToken);
             if (read != FrameBytes)
@@ -138,10 +149,16 @@ internal sealed class MicrophoneCapture : IAsyncDisposable
 
     public static void WriteWave(string path, byte[] pcm)
     {
+        using var stream = File.Create(path);
+        WriteWave(stream, pcm);
+    }
+
+    public static void WriteWave(Stream stream, byte[] pcm)
+    {
         const short channels = 1;
         const short bitsPerSample = sizeof(short) * 8;
         const short blockAlign = channels * sizeof(short);
-        using var writer = new BinaryWriter(File.Create(path));
+        using var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         writer.Write("RIFF"u8);
         writer.Write(36 + pcm.Length);
         writer.Write("WAVEfmt "u8);
@@ -159,6 +176,8 @@ internal sealed class MicrophoneCapture : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        windows?.Dispose();
+        if (process == null) return;
         using (process)
         {
             try

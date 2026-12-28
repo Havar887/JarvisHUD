@@ -136,6 +136,12 @@ public partial class MainWindow
             }
             return;
         }
+        if (e.Key == Key.Escape && dictating)
+        {
+            QueueInput(new(InputKind.DiscardDraft));
+            e.Handled = true;
+            return;
+        }
         if (shortcuts[ShortcutAction.Record].Matches(e))
         {
             QueueInput(new(InputKind.Record));

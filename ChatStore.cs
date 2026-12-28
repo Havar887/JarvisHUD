@@ -29,11 +29,15 @@ internal sealed class ChatStore
 
     public ChatStore()
     {
-        string? state = Environment.GetEnvironmentVariable("XDG_STATE_HOME");
+        string? state = OperatingSystem.IsWindows()
+            ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
+            : Environment.GetEnvironmentVariable("XDG_STATE_HOME");
         if (string.IsNullOrEmpty(state) || !Path.IsPathRooted(state))
             state = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "state");
         path = Path.Combine(state, "jarvishud", "chats.json");
     }
+
+    internal ChatStore(string storagePath) => path = storagePath;
 
     public List<ChatSession> Chats { get; init; } = [];
     public Guid ActiveId { get; set; }
@@ -44,7 +48,16 @@ internal sealed class ChatStore
         if (!File.Exists(store.path))
             return store;
         using var input = File.OpenRead(store.path);
-        return JsonSerializer.Deserialize<ChatStore>(input) ?? store;
+        return Read(input);
+    }
+
+    internal static ChatStore Read(Stream input)
+    {
+        var store = JsonSerializer.Deserialize<ChatStore>(input);
+        if (store?.Chats == null || store.Chats.Exists(chat =>
+            chat?.Messages == null || chat.Title == null || chat.Messages.Contains(null!)))
+            throw new JsonException("Повреждённая история чатов.");
+        return store;
     }
 
     public void Save()

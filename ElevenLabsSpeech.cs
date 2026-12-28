@@ -100,7 +100,15 @@ internal sealed class ElevenLabsSpeech(HttpClient client, string apiKey, string?
         }
 
         if (response.StatusCode == HttpStatusCode.OK)
-            return response;
+        {
+            string? media = response.Content.Headers.ContentType?.MediaType;
+            if (response.Content.Headers.ContentLength != 0 &&
+                (media?.StartsWith("audio/", StringComparison.OrdinalIgnoreCase) == true ||
+                 media == "application/octet-stream"))
+                return response;
+            response.Dispose();
+            throw new IOException("ElevenLabs не вернул аудиопоток.");
+        }
 
         var status = response.StatusCode;
         response.Dispose();
