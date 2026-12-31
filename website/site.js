@@ -1,46 +1,40 @@
-const copyButton = document.querySelector("#copy-command");
-const command = document.querySelector("#install-command");
-const status = document.querySelector("#copy-status");
+const samples = [
+  ['Посчитай 17% от 850', '144,5'],
+  ['Поставь таймер на пять минут', 'Таймер на 5 минут запущен.'],
+  ['Открой Steam', 'Открываю Steam.']
+];
+const wave = document.querySelector('.wave');
+const bars = Array.from({length: 52}, () => wave.appendChild(document.createElement('span')));
+const choices = document.querySelector('.choices');
+const buttons = [...choices.querySelectorAll('button')];
+function selectSample(index) {
+  const [question, answer] = samples[index];
+  document.querySelector('#ask').textContent = question;
+  document.querySelector('#answer').textContent = answer;
+  buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  bars.forEach((bar, i) => {
+    const amplitude = Math.sin(i / 51 * Math.PI) * Math.abs(Math.sin(i * 1.43 + index) * Math.cos(i * 0.17 + index));
+    bar.style.height = (5 + 78 * amplitude) + 'px';
+  });
+}
+buttons.forEach((button, i) => button.addEventListener('click', () => selectSample(i)));
+selectSample(0);
+choices.hidden = false;
 
-copyButton.addEventListener("click", async () => {
+const copy = document.querySelector('#copy');
+copy.hidden = false;
+copy.addEventListener('click', async () => {
+  const code = document.querySelector('#cmd');
+  const status = copy.nextElementSibling;
   try {
-    await navigator.clipboard.writeText(command.textContent.trim());
-    status.textContent = "Команды скопированы.";
+    await navigator.clipboard.writeText(code.textContent);
+    status.textContent = 'Команды скопированы.';
   } catch {
     const range = document.createRange();
-    range.selectNodeContents(command);
+    range.selectNodeContents(code);
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    status.textContent = "Команды выделены. Нажми Ctrl+C, чтобы скопировать.";
+    status.textContent = 'Команды выделены. Скопируй их вручную.';
   }
 });
-
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-if (!reducedMotion.matches && "IntersectionObserver" in window) {
-  const sections = document.querySelectorAll(".section-title, .feature-grid article, .platforms article");
-  const revealThreshold = 0.15;
-  const revealOnScroll = new IntersectionObserver((entries, observer) => {
-    for (const entry of entries) {
-      if (entry.intersectionRatio >= revealThreshold) {
-        entry.target.classList.add("revealed");
-        observer.unobserve(entry.target);
-      }
-    }
-  }, { threshold: revealThreshold });
-
-  for (const section of sections) {
-    revealOnScroll.observe(section);
-  }
-
-  const chat = document.querySelector(".chat-card");
-  const chatPlayback = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) {
-      chat.classList.remove("chat-playing");
-    } else if (entry.intersectionRatio >= 0.5) {
-      chat.classList.add("chat-playing");
-    }
-  }, { threshold: [0, 0.5] });
-  chatPlayback.observe(chat);
-}

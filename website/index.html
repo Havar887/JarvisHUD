@@ -1,87 +1,73 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="JarvisHUD — голосовой ассистент с открытым исходным кодом для Windows и Linux. Локальные команды, сменные AI-модели и озвучка.">
-  <meta name="theme-color" content="#0b101c">
-  <meta name="robots" content="index,follow">
-  <link rel="canonical" href="https://jarvishud.dev/">
-  <title>JarvisHUD — голосовой ассистент для Windows и Linux</title>
-  <link rel="icon" type="image/png" sizes="128x128" href="assets/jarvis-mark.png">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="site.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JarvisHUD — голосовой ассистент для Windows 11 и Linux</title>
+<meta name="description" content="Открытый голосовой ассистент для Linux и Windows 11 x64. Локальные команды, русская диктовка и чат с выбранной моделью.">
+<meta name="theme-color" content="#070e10">
+<link rel="canonical" href="https://jarvishud.dev/">
+<link rel="icon" href="assets/jarvis-mark.png">
+<link rel="stylesheet" href="styles.css">
+<script src="site.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">К содержанию</a>
-  <header class="shell topbar">
-    <a class="brand" href="#" aria-label="JarvisHUD, главная"><img src="assets/jarvis-mark.png" width="32" height="32" alt=""><span>Jarvis<span class="brand-hud">HUD</span></span></a>
-    <nav aria-label="Навигация"><a href="#features">Возможности</a><a href="#install">Установка</a><a href="#faq">FAQ</a><a href="https://github.com/Havar887/JarvisHUD">GitHub</a></nav>
-  </header>
-  <main id="main">
-    <section class="shell hero">
-      <div class="hero-copy">
-        <p class="eyebrow">WINDOWS 11 · LINUX</p>
-        <h1>Скажи:<br><em>«Джарвис».</em></h1>
-        <p class="lead">Ставь таймеры, открывай приложения и задавай вопросы прямо с рабочего стола. Начни с клавиатуры или добавь локальное распознавание русской речи.</p>
-        <div class="actions"><a class="button primary" href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip">Скачать для Windows</a><a class="button outline" href="https://github.com/Havar887/JarvisHUD/archive/refs/tags/v0.1.0-beta.1.tar.gz">Исходники Linux</a></div>
-        <p class="version">Windows 0.1.0-beta.2 &middot; x64 &middot; MIT</p>
-      </div>
-      <div class="hero-art">
-        <img class="hero-photo" src="assets/hero.webp" width="1200" height="800" alt="Ноутбук и микрофон на тёмном рабочем столе" fetchpriority="high">
-        <figure class="chat-card" aria-labelledby="demo-label">
-          <header><img src="assets/jarvis-mark.png" width="26" height="26" alt=""><strong>Джарвис</strong><span class="ready">Готов к запросу</span></header>
-          <div class="demo-messages"><p class="bubble yours">Открой Steam</p><p class="bubble reply">Выполняю, сэр.</p><p class="bubble yours">Сколько будет 41 в квадрате?</p><p class="bubble reply">Результат — 1681.</p></div>
-          <figcaption id="demo-label">Пример диалога</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="shell features" id="features">
-      <div class="section-title"><p class="eyebrow">ВОЗМОЖНОСТИ</p><h2>Для дел и разговоров</h2></div>
-      <div class="feature-grid">
-        <article><strong class="glyph" aria-hidden="true">≋</strong><h3>Голос и клавиатура</h3><p>Пиши в боковой панели. С Whisper можно диктовать по F8, а с Vosk активировать запись словом «Джарвис».</p></article>
-        <article><strong class="glyph" aria-hidden="true">⌘</strong><h3>Команды рабочего стола</h3><p>Открывай Steam, запускай таймер и считай выражения. Для этих действий подключение к AI-модели не требуется.</p></article>
-        <article><strong class="glyph" aria-hidden="true">◈</strong><h3>Модель на твой выбор</h3><p>Используй локальную Ollama, подключи Gemini или добавь свой сервер с OpenAI-совместимым API.</p></article>
-      </div>
-    </section>
-
-    <section class="shell install" id="install">
-      <div class="section-title"><p class="eyebrow">УСТАНОВКА</p><h2>Запусти Джарвиса</h2>
-        <p>В Windows-архив уже входит среда .NET. Для Linux доступны исходники. После запуска введи «Посчитай 17% от 850». Для ответа 144,5 не нужны интернет, микрофон и аккаунт.</p>
-      </div>
-      <div class="platforms">
-        <article>
-          <div class="platform-head"><h3>Windows 11</h3><span class="live">x64 · ZIP · 60 МБ</span></div>
-          <ol>
-            <li>Распакуй ZIP целиком в свою папку.</li>
-            <li>Запусти <code>JarvisHUD.exe</code>. Значок появится в трее у часов. Нажми на него, чтобы скрыть или вернуть чат.</li>
-            <li>Для голосового ввода выйди через трей, запусти <code>Install-Voice.cmd</code> и подтверди загрузку моделей. Снова открой приложение.</li>
-          </ol>
-          <p>Для озвучки подойдёт системный голос Windows. Для диктовки разреши доступ к микрофону. Бета-сборка без цифровой подписи. <a href="https://github.com/Havar887/JarvisHUD/releases/tag/v0.1.0-beta.2">О выпуске</a></p>
-          <div class="actions"><a class="button primary" href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip">Скачать для Windows</a><a href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip.sha256">SHA-256</a></div>
-        </article>
-        <article class="linux">
-          <div class="platform-head"><h3>Linux</h3><span class="live">Бета 1 · TAR.GZ</span></div>
-          <p>Понадобятся Linux x64 с графическим окружением, .NET 10 SDK, Bash и curl. Скачай исходники и выполни в папке загрузок команды ниже.</p>
-          <div class="terminal"><pre><code id="install-command">tar -xzf JarvisHUD-0.1.0-beta.1.tar.gz
+<a href="#main" class="skip">К содержанию</a>
+<header><div class="wrap bar">
+<a class="brand" href="#main"><img src="assets/jarvis-mark.png" width="38" height="38" alt="">Jarvis<b>HUD</b></a>
+<nav><a href="#demo">Команды</a><a href="#install">Установка</a><a href="#faq">FAQ</a><a href="#brief">Для разработчиков</a></nav>
+<a class="git" href="https://github.com/Havar887/JarvisHUD">GitHub ↗</a>
+</div></header>
+<main id="main">
+<section class="hero">
+<img src="assets/hero.webp" width="1200" height="800" alt="Микрофон рядом с ноутбуком" fetchpriority="high">
+<div class="wrap intro">
+<div class="kicker"><i></i> Windows 11 x64 · Linux x64</div>
+<h1>Привет,<br><em>Джарвис.</em></h1>
+<p>Голосовой ассистент на твоём рабочем столе. Открывай приложения, ставь таймеры и задавай вопросы голосом или с клавиатуры.</p>
+<div class="actions"><a class="btn" href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip">Скачать для Windows ↓</a><a href="#install">Linux и установка ↓</a></div>
+<small>Открытый код · MIT · Windows β2 · Linux β1</small>
+</div>
+</section>
+<section class="wrap block" id="demo">
+<div><div class="kicker">01 / Команды</div><h2>Что сказать<br>Джарвису?</h2><p>Выбери пример, чтобы увидеть ответ. Демо работает без микрофона и ничего не запускает.</p>
+<div class="choices" hidden><button aria-pressed="true">Расчёт</button><button aria-pressed="false">Таймер</button><button aria-pressed="false">Steam</button></div></div>
+<figure><figcaption><span>JarvisHUD</span> Пример диалога</figcaption>
+<div class="wave" aria-hidden="true"></div>
+<div aria-live="polite"><p id="ask">Посчитай 17% от 850</p><strong id="answer">144,5</strong></div></figure>
+</section>
+<div class="wrap trio">
+<article><h3>Локальные команды</h3>Калькулятор и таймеры работают без подключения к языковой модели.</article>
+<article><h3>Речь на русском</h3>После настройки Vosk реагирует на «Джарвис», а whisper.cpp распознаёт фразу на компьютере.</article>
+<article><h3>Чат с моделью</h3>Подключи Ollama, Gemini или свой сервер с совместимым API. Облачные сервисы получают текст и контекст чата.</article>
+</div>
+<section class="wrap" id="install">
+<div class="kicker">02 / Установка</div><h2>Первый запуск</h2>
+<p>Начни с текстовых команд. Введи «Посчитай 17% от 850». Если в ответе появилось 144,5, локальный калькулятор работает.</p>
+<div class="systems">
+<article><div class="line"><h3>Windows 11 x64</h3><span>Бета 2 · ZIP</span></div>
+<p>Скачай ZIP, распакуй целиком и открой <code>JarvisHUD.exe</code>. Сборка без цифровой подписи. Перед запуском сравни контрольную сумму с файлом SHA-256.</p>
+<div class="actions"><a class="btn" href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip">Скачать ZIP ↓</a><a href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip.sha256">SHA-256</a></div>
+<details><summary>Проверка файла и голос</summary><p>В PowerShell из папки загрузок выполни <code>Get-FileHash .\JarvisHUD-win-x64.zip</code>. <a href="https://github.com/Havar887/JarvisHUD/releases/tag/v0.1.0-beta.2">Описание релиза ↗</a></p><p>Для диктовки выйди из приложения через трей и запусти <code>Install-Voice.cmd</code>. После подтверждения загрузится около 550 МБ. С Vosk микрофон работает и при скрытой панели. Отключить его можно в настройках.</p></details></article>
+<article><div class="line"><h3>Linux x64</h3><span>Бета 1 · TAR.GZ</span></div>
+<p>Нужны графическое окружение, <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a>, Bash и curl. Скачай архив и выполни команды в папке загрузок.</p>
+<div class="actions"><a class="btn" href="https://github.com/Havar887/JarvisHUD/archive/refs/tags/v0.1.0-beta.1.tar.gz">Исходники ↓</a><a href="https://github.com/Havar887/JarvisHUD/tree/v0.1.0-beta.1#readme">Инструкция ↗</a></div>
+<pre><code id="cmd">tar -xzf JarvisHUD-0.1.0-beta.1.tar.gz
 cd JarvisHUD-0.1.0-beta.1
-./run-local.sh</code></pre><button type="button" class="copy" id="copy-command">Скопировать</button></div>
-          <p class="copy-status" role="status" id="copy-status"></p>
-          <p>Для ярлыка в меню приложений нужны Python 3, Bash и curl. Запусти <code>python3 install-desktop.py</code>. Настройка ALSA и речи описана в <code>README.md</code>.</p>
-          <div class="actions"><a class="button primary" href="https://github.com/Havar887/JarvisHUD/archive/refs/tags/v0.1.0-beta.1.tar.gz">Исходники Linux</a><a href="https://github.com/Havar887/JarvisHUD/tree/v0.1.0-beta.1#readme">Инструкция</a></div>
-        </article>
-      </div>
-    </section>
-    <section class="shell features faq" id="faq">
-      <div class="section-title"><p class="eyebrow">FAQ</p><h2>Частые вопросы</h2></div>
-      <details><summary>Что работает бесплатно и без сети?</summary><p>Часы, калькулятор, таймеры и команды запуска программ работают локально. Для свободного диалога установи Ollama и заранее загрузи модель командой <code>ollama pull qwen3:4b-instruct</code>. Для погоды и веб-поиска нужен интернет.</p></details>
+bash run-local.sh</code></pre>
+<button id="copy" hidden>Скопировать команды</button><small role="status"></small></article>
+</div>
+</section>
+<section class="wrap block" id="brief"><div><div class="kicker">03 / Для разработчиков</div><h2>Jarvis Project<br>Briefing</h2><p>Отдельный навык для ИИ-агента. Сопоставляет изменения Git с результатами тестов и составляет план проверки на русском или английском.</p><small>Готовится к выпуску на Agensi · JarvisHUD не требуется</small></div>
+<figure><figcaption><span>Пример отчёта</span> shipping.py</figcaption>
+<pre><s>− total &gt;= 50</s>
+<em>+ total &gt; 50</em></pre>
+<h3>Проверь заказ ровно на 50</h3><p>После изменения доставка стоит 5 вместо 0. Уточни правило и проверь суммы 49, 50 и 51.</p></figure></section>
+<section class="wrap" id="faq"><div class="kicker">04 / FAQ</div><h2>Частые вопросы</h2><details><summary>Что работает бесплатно и без сети?</summary><p>Часы, калькулятор, таймеры и команды запуска программ работают локально. Для свободного диалога установи Ollama и заранее загрузи модель командой <code>ollama pull qwen3:4b-instruct</code>. Для погоды и веб-поиска нужен интернет.</p></details>
       <details><summary>Сколько места и памяти нужно?</summary><p>Оставь 1 ГБ для распаковки приложения. Для Whisper Small и русской Vosk потребуется ещё около 550 МБ загрузок и место для распаковки. Для Qwen 4B добавь примерно 2,5 ГБ под модель и место для Ollama. Диалог проверяли на Windows с 16 ГБ ОЗУ.</p></details>
       <details><summary>Когда включается микрофон?</summary><p>Без Vosk фоновое прослушивание выключено. С моделью Vosk оно начинается при запуске и продолжается в скрытой панели. Выбери «Пауза микрофона» в настройках или используй только Whisper и F8. Перед отправкой проверь черновик. Esc отменяет диктовку.</p></details>
       <details><summary>Куда отправляются сообщения?</summary><p>История хранится на компьютере. При выборе облачной модели ей передаются запрос и до четырёх предыдущих пар сообщений, а при поиске могут передаваться фрагменты файлов. Опциональная озвучка ElevenLabs отправляет текст ответа и может расходовать кредиты.</p></details>
       <details><summary>Почему чат исчез, а Джарвис работает?</summary><p>Закрытие окна скрывает панель. На Windows проверь скрытые значки рядом с часами. В GNOME доступно отдельное расширение. Для завершения работы введи «Полный выход».</p></details>
-    </section>
-  </main>
-  <footer class="shell footer"><a class="brand" href="#"><img src="assets/jarvis-mark.png" width="26" height="26" alt="">JarvisHUD</a><p>Открытый исходный код под лицензией MIT.</p><a href="https://github.com/Havar887/JarvisHUD/issues">Сообщить об ошибке</a></footer>
-</body>
-</html>
+    </section></main>
+<footer class="wrap"><span>JarvisHUD · MIT</span><a href="https://github.com/Havar887/JarvisHUD/issues">Сообщить об ошибке ↗</a></footer>
+</body></html>
