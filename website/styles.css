@@ -56,3 +56,44 @@ nav{display:none}.block,.systems,.trio{grid-template-columns:1fr;gap:28px}
 #faq{padding-block:64px;border-bottom:1px solid var(--line)}
 .systems .actions{margin-top:22px}
 @media(max-width:1020px){nav{gap:16px}.intro .actions{max-width:400px}}
+
+summary{display:flex;align-items:center;justify-content:space-between;gap:14px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;flex:none;margin-right:5px;border:solid var(--mint);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open]:not(.closing) summary::after{transform:rotate(225deg)}
+details.folding{overflow:hidden}
+details p:last-child{margin-bottom:0}
+:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
+[role=status]:not(:empty){margin-top:10px}
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  a,button,summary{transition:color .18s,background-color .18s,border-color .18s,box-shadow .2s,transform .2s}
+  nav a,.actions a,.git,footer a{display:inline-block}
+  .brand img,summary::after{transition:transform .25s ease}
+  .wave span{transition:height .32s cubic-bezier(.18,.85,.28,1.25)}
+  @media(hover:hover){
+    .actions a:hover,.git:hover,button:hover,nav a:hover,footer a:hover{transform:translateY(-3px)}
+    .btn:hover{box-shadow:0 8px 28px #70f3cf36}
+    button:hover,.git:hover{border-color:var(--mint);background:#102920}
+    summary:hover{color:var(--mint);transform:translateX(3px)}
+    .brand:hover img{transform:scale(1.1) rotate(-7deg)}
+  }
+  .actions a:active,.btn:active,button:active,.git:active,summary:active{transform:scale(.97);transition-duration:.08s}
+}
+
+.mobile-git{display:none}
+@media(max-width:850px){
+  .bar{position:relative;gap:12px}
+  .menu:not([hidden]) ~ .git{display:none}
+  .menu::after{content:"+";display:inline-block;margin-left:10px;color:var(--mint)}
+  .menu[aria-expanded=true]::after{transform:rotate(45deg)}
+  .menu:not([hidden]) + nav{position:absolute;display:grid;gap:0;top:100%;left:0;right:0;z-index:4;border:1px solid var(--line);background:#102124;border-radius:14px;padding:8px;box-shadow:0 16px 28px #0006;opacity:0;visibility:hidden;transform:translateY(-10px)}
+  .menu:not([hidden]) + nav.expanded{opacity:1;transform:none;visibility:visible}
+  nav a,nav .mobile-git{display:block;padding:12px}
+  @media(prefers-reduced-motion:no-preference){
+    nav{transition:opacity .2s,visibility .2s,transform .2s}
+    .menu::after{transition:transform .2s}
+  }
+}
+@media(max-width:360px){.intro .btn{font-size:14px;padding-inline:12px}.line h3{font-size:22px}}
+

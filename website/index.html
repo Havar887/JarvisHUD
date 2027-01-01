@@ -15,7 +15,7 @@
 <a href="#main" class="skip">К содержанию</a>
 <header><div class="wrap bar">
 <a class="brand" href="#main"><img src="assets/jarvis-mark.png" width="38" height="38" alt="">Jarvis<b>HUD</b></a>
-<nav><a href="#demo">Команды</a><a href="#install">Установка</a><a href="#faq">FAQ</a><a href="#brief">Для разработчиков</a></nav>
+<button class="menu" aria-controls="navigation" aria-expanded="false" hidden>Меню</button><nav id="navigation" aria-label="Навигация"><a href="#demo">Команды</a><a href="#install">Установка</a><a href="#faq">FAQ</a><a href="#brief">Для разработчиков</a><a class="mobile-git" href="https://github.com/Havar887/JarvisHUD">GitHub ↗</a></nav>
 <a class="git" href="https://github.com/Havar887/JarvisHUD">GitHub ↗</a>
 </div></header>
 <main id="main">
@@ -25,7 +25,7 @@
 <div class="kicker"><i></i> Windows 11 x64 · Linux x64</div>
 <h1>Привет,<br><em>Джарвис.</em></h1>
 <p>Голосовой ассистент на твоём рабочем столе. Открывай приложения, ставь таймеры и задавай вопросы голосом или с клавиатуры.</p>
-<div class="actions"><a class="btn" href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip">Скачать для Windows ↓</a><a href="#install">Linux и установка ↓</a></div>
+<div class="actions"><a class="btn" href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-Setup-x64.exe">Скачать для Windows · EXE ↓</a><a href="#install">Linux и установка ↓</a></div>
 <small>Открытый код · MIT · Windows β2 · Linux β1</small>
 </div>
 </section>
@@ -45,10 +45,10 @@
 <div class="kicker">02 / Установка</div><h2>Первый запуск</h2>
 <p>Начни с текстовых команд. Введи «Посчитай 17% от 850». Если в ответе появилось 144,5, локальный калькулятор работает.</p>
 <div class="systems">
-<article><div class="line"><h3>Windows 11 x64</h3><span>Бета 2 · ZIP</span></div>
-<p>Скачай ZIP, распакуй целиком и открой <code>JarvisHUD.exe</code>. Сборка без цифровой подписи. Перед запуском сравни контрольную сумму с файлом SHA-256.</p>
-<div class="actions"><a class="btn" href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip">Скачать ZIP ↓</a><a href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip.sha256">SHA-256</a></div>
-<details><summary>Проверка файла и голос</summary><p>В PowerShell из папки загрузок выполни <code>Get-FileHash .\JarvisHUD-win-x64.zip</code>. <a href="https://github.com/Havar887/JarvisHUD/releases/tag/v0.1.0-beta.2">Описание релиза ↗</a></p><p>Для диктовки выйди из приложения через трей и запусти <code>Install-Voice.cmd</code>. После подтверждения загрузится около 550 МБ. С Vosk микрофон работает и при скрытой панели. Отключить его можно в настройках.</p></details></article>
+<article><div class="line"><h3>Windows 11 x64</h3><span>Бета 2 · EXE</span></div>
+<p>Запусти <code>JarvisHUD-Setup-x64.exe</code> и следуй подсказкам. Затем открой JarvisHUD через меню «Пуск». Сборка без цифровой подписи. Перед запуском сравни контрольную сумму с файлом SHA-256.</p>
+<div class="actions"><a class="btn" href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-Setup-x64.exe">Скачать EXE ↓</a><a href="https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-Setup-x64.exe.sha256">SHA-256</a></div>
+<details><summary>Проверка файла и голос</summary><p>В PowerShell из папки загрузок выполни <code>Get-FileHash .\JarvisHUD-Setup-x64.exe</code>. <a href="https://github.com/Havar887/JarvisHUD/releases/tag/v0.1.0-beta.2">Описание релиза ↗</a></p><p>Для диктовки выйди из приложения через трей и найди в меню «Пуск» ярлык «Настроить голосовой ввод» или «Set up voice input» и запусти его. После подтверждения загрузится около 550 МБ. С Vosk микрофон работает и при скрытой панели. Отключить его можно в настройках.</p></details></article>
 <article><div class="line"><h3>Linux x64</h3><span>Бета 1 · TAR.GZ</span></div>
 <p>Нужны графическое окружение, <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a>, Bash и curl. Скачай архив и выполни команды в папке загрузок.</p>
 <div class="actions"><a class="btn" href="https://github.com/Havar887/JarvisHUD/archive/refs/tags/v0.1.0-beta.1.tar.gz">Исходники ↓</a><a href="https://github.com/Havar887/JarvisHUD/tree/v0.1.0-beta.1#readme">Инструкция ↗</a></div>
@@ -64,7 +64,7 @@ bash run-local.sh</code></pre>
 <em>+ total &gt; 50</em></pre>
 <h3>Проверь заказ ровно на 50</h3><p>После изменения доставка стоит 5 вместо 0. Уточни правило и проверь суммы 49, 50 и 51.</p></figure></section>
 <section class="wrap" id="faq"><div class="kicker">04 / FAQ</div><h2>Частые вопросы</h2><details><summary>Что работает бесплатно и без сети?</summary><p>Часы, калькулятор, таймеры и команды запуска программ работают локально. Для свободного диалога установи Ollama и заранее загрузи модель командой <code>ollama pull qwen3:4b-instruct</code>. Для погоды и веб-поиска нужен интернет.</p></details>
-      <details><summary>Сколько места и памяти нужно?</summary><p>Оставь 1 ГБ для распаковки приложения. Для Whisper Small и русской Vosk потребуется ещё около 550 МБ загрузок и место для распаковки. Для Qwen 4B добавь примерно 2,5 ГБ под модель и место для Ollama. Диалог проверяли на Windows с 16 ГБ ОЗУ.</p></details>
+      <details><summary>Сколько места и памяти нужно?</summary><p>Оставь 1 ГБ для установки приложения. Для Whisper Small и русской Vosk потребуется ещё около 550 МБ загрузок и место для распаковки. Для Qwen 4B добавь примерно 2,5 ГБ под модель и место для Ollama. Диалог проверяли на Windows с 16 ГБ ОЗУ.</p></details>
       <details><summary>Когда включается микрофон?</summary><p>Без Vosk фоновое прослушивание выключено. С моделью Vosk оно начинается при запуске и продолжается в скрытой панели. Выбери «Пауза микрофона» в настройках или используй только Whisper и F8. Перед отправкой проверь черновик. Esc отменяет диктовку.</p></details>
       <details><summary>Куда отправляются сообщения?</summary><p>История хранится на компьютере. При выборе облачной модели ей передаются запрос и до четырёх предыдущих пар сообщений, а при поиске могут передаваться фрагменты файлов. Опциональная озвучка ElevenLabs отправляет текст ответа и может расходовать кредиты.</p></details>
       <details><summary>Почему чат исчез, а Джарвис работает?</summary><p>Закрытие окна скрывает панель. На Windows проверь скрытые значки рядом с часами. В GNOME доступно отдельное расширение. Для завершения работы введи «Полный выход».</p></details>
