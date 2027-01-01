@@ -2,20 +2,26 @@
 
 Боковая панель для Windows 11 x64 и Linux x64. Часы, таймеры, калькулятор и запуск приложений доступны без аккаунта. Для диалога можно использовать локальную Ollama, для русского голосового ввода — Vosk и whisper.cpp. Облачные сервисы подключаются отдельно.
 
+[Скачать Windows 11 x64](https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip) · [Проверить SHA-256](https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip.sha256) · [Исходники Linux x64](https://github.com/Havar887/JarvisHUD/archive/refs/tags/v0.1.0-beta.1.tar.gz) · [Лицензия MIT](LICENSE)
+
 ## Быстрый старт
 
 [Установка из архива](docs/INSTALL.md) · [Windows и автозагрузка](WINDOWS.md) · [Изменения](CHANGELOG.md) · [Сборка и проверки](docs/BUILD.md)
 
-[Скачать Windows 11 x64](https://github.com/Havar887/JarvisHUD/releases/download/v0.1.0-beta.2/JarvisHUD-win-x64.zip) · [Выпуск и SHA-256](https://github.com/Havar887/JarvisHUD/releases/tag/v0.1.0-beta.2). Для Linux доступны исходники. Переносимый архив Linux можно собрать командой из docs/BUILD.md.
+Готовая сборка Windows [v0.1.0-beta.2](https://github.com/Havar887/JarvisHUD/releases/tag/v0.1.0-beta.2) не подписана. Перед запуском сверьте SHA-256. Для Linux выше приведена ссылка на исходники beta 1. Сборка текущей ветки описана в [инструкции](docs/BUILD.md).
 
 | Платформа | Архив x64 | Исходники |
 | --- | --- | --- |
 | Windows 11 | Распакуйте ZIP и запустите JarvisHUD.exe | Установите .NET 10 SDK и запустите Start-Windows.cmd |
-| Linux | Распакуйте tar.gz и выполните ./JarvisHUD | Установите .NET 10 SDK и запустите ./run-local.sh |
+| Linux | Для архива исходников перейдите в папку проекта | Установите .NET 10 SDK и запустите ./run-local.sh |
 
 Введите «Посчитай 17% от 850». Ответ должен содержать 144,5. В Windows левый щелчок по значку в трее возвращает панель, правый открывает меню. Введите «Полный выход», чтобы завершить работу. При установленной Vosk микрофон включается с запуском приложения. Запрос по F8 по умолчанию требует проверки перед отправкой.
 
 **Открытая бета.** Если что-то сломалось, укажите дистрибутив, окружение рабочего стола, версию JarvisHUD и шаги воспроизведения. [Сообщить об ошибке](https://github.com/Havar887/JarvisHUD/issues/new)
+
+## Для разработчиков
+
+Jarvis Project Briefing — отдельный навык для ИИ-агентов, который готовит сводку по Git и результатам тестов. Он готовится к выпуску на Agensi. Для работы JarvisHUD навык не требуется.
 
 ## Запуск Linux из исходников
 
